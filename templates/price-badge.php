@@ -24,6 +24,6 @@ defined( 'ABSPATH' ) || exit;
 	<?php endif; ?>
 <?php endif; ?>
 <?php foreach ( $badge->references as $ref ) : ?>
-	<span class="scwc-ref-price scwc-ref-price--<?php echo esc_attr( $ref->key ); ?><?php echo $ref->isRange ? ' scwc-ref-price--range' : ''; ?>" data-scwc-ref="<?php echo esc_attr( $ref->key ); ?>" data-scwc-date="<?php echo esc_attr( $ref->dateIso ); ?>"><?php echo wp_kses_post( $renderer->formatReference( $ref, $compact ) ); ?></span>
+	<span class="scwc-ref-price scwc-ref-price--<?php echo esc_attr( $ref->key ); ?><?php echo $ref->isRange ? ' scwc-ref-price--range' : ''; ?>" data-scwc-ref="<?php echo esc_attr( $ref->key ); ?>" data-scwc-date="<?php echo esc_attr( $ref->dateIso ); ?>"><?php echo wp_kses_post( $renderer->formatReference( $ref, $compact, $context ) ); ?></span>
 <?php endforeach; ?>
 </span>

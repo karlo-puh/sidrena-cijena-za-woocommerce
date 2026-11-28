@@ -41,15 +41,16 @@ class ItemFactory {
 		}
 		$price = $this->toDisplay( $product, $snapshot->active );
 		$base  = $this->basePrice( $product, $snapshot, $parent );
+		$name  = self::plainName( $snapshot->name );
 
 		if ( $this->serviceRule->isService( $snapshot ) ) {
-			$item = new ServiceItem( $snapshot->id, $snapshot->name, $price, $snapshot->isOnSale, $base );
+			$item = new ServiceItem( $snapshot->id, $name, $price, $snapshot->isOnSale, $base );
 		} else {
 			// One barcode field in WooCommerce: a GTIN-shaped number is the EAN, anything else the shop's own barcode.
 			$isEan = 1 === preg_match( '/^(?:\d{8}|\d{12,14})$/', $snapshot->barcode );
 			$item  = new Item(
 				$snapshot->id,
-				$snapshot->name,
+				$name,
 				'' !== $snapshot->sku ? $snapshot->sku : (string) $snapshot->id,
 				$snapshot->brand,
 				$snapshot->unitQuantity,
@@ -65,6 +66,38 @@ class ItemFactory {
 
 		$item = apply_filters( 'scwc_price_list_item', $item, $snapshot );
 		return ( $item instanceof Item || $item instanceof ServiceItem ) ? $item : null;
+	}
+
+	/**
+	 * Product names are stored as HTML (e.g. "A &amp; B", "<em>Title</em>"); the list is plain text.
+	 * Only real tags are removed (a tag name starts with a letter; quoted attribute values may contain ">"), so
+	 * "x<3" or "A < B" keep their text; a tag becomes a space so "Svezak 1<br>Dio 2" keeps two words. Entities are
+	 * decoded once, as a browser shows them. HTML comments are dropped (never shown on the page). Invalid UTF-8
+	 * bytes are replaced (the list is UTF-8). If only markup was left, the stored name is used as it is.
+	 */
+	public static function plainName( string $name ): string {
+		$name = function_exists( 'mb_scrub' ) ? mb_scrub( $name, 'UTF-8' ) : self::scrubUtf8( $name );
+		// One left-to-right pass over comments and tags, so "<!--" inside a quoted attribute stays part of its tag.
+		$text = preg_replace_callback(
+			'#<!--.*?-->|</?[a-zA-Z](?:[^<>"\']|"[^"]*"|\'[^\']*\')*>#su',
+			static fn( array $m ): string => str_starts_with( $m[0], '<!--' ) ? '' : ' ',
+			$name
+		);
+		$text = html_entity_decode( is_string( $text ) ? $text : strip_tags( $name ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$text = preg_replace( '/[\s\x{00A0}]+/u', ' ', $text );
+		$text = is_string( $text ) ? trim( $text ) : '';
+		return '' !== $text ? $text : trim( $name );
+	}
+
+	/** Every byte that is not part of a valid UTF-8 character becomes "?" (mb_scrub() without mbstring). */
+	public static function scrubUtf8( string $s ): string {
+		if ( 1 === preg_match( '//u', $s ) ) {
+			return $s;
+		}
+		$valid = '[\x00-\x7F]|[\xC2-\xDF][\x80-\xBF]|\xE0[\xA0-\xBF][\x80-\xBF]|[\xE1-\xEC\xEE\xEF][\x80-\xBF]{2}'
+			. '|\xED[\x80-\x9F][\x80-\xBF]|\xF0[\x90-\xBF][\x80-\xBF]{2}|[\xF1-\xF3][\x80-\xBF]{3}|\xF4[\x80-\x8F][\x80-\xBF]{2}';
+		$out   = preg_replace_callback( '/(' . $valid . ')|./s', static fn( array $m ): string => $m[1] ?? '?', $s );
+		return is_string( $out ) ? $out : (string) preg_replace( '/[\x80-\xFF]/', '?', $s );
 	}
 
 	/** Retail prices in the public list always include tax (maloprodajna cijena). */

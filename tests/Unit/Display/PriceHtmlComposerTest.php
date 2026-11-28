@@ -56,13 +56,21 @@ final class PriceHtmlComposerTest extends TestCase {
 		$data = new BadgeData( 1, [ $this->anchor() ], new OmnibusView( 24.90, '<span class="amount">24,90 €</span>', 10, 'history', '24,90 €' ), true, 22.41, 24.90 );
 		$wc   = '<del aria-hidden="true"><span class="amount">24,90 €</span></del> <ins><span class="amount">22,41 €</span></ins>';
 		$html = $this->composer( $this->tooltip() )->compose( $wc, $p, $data, BadgeContext::LOOP );
-		self::assertStringStartsWith( '<span class="scwc-price"><span class="scwc-was"><del aria-hidden="true"><span class="woocommerce-Price-amount amount">24,90&nbsp;€</span></del><span class="screen-reader-text">Izvorna cijena bila je: 24,90&nbsp;€.</span> <span class="scwc-discount">', $html, 'row: struck 30-day low, −X %, (?) – also when the low equals the regular price' );
+		self::assertStringStartsWith( '<span class="scwc-price scwc-price--loop"><span class="scwc-was"><del aria-hidden="true"><span class="woocommerce-Price-amount amount">24,90&nbsp;€</span></del><span class="screen-reader-text">Izvorna cijena bila je: 24,90&nbsp;€.</span> <span class="scwc-discount">', $html, 'row: struck 30-day low, −X %, (?) – also when the low equals the regular price' );
 		self::assertMatchesRegularExpression( '#<span class="scwc-info".*?</span></span></span> <ins aria-hidden="true"><span class="woocommerce-Price-amount amount">22,41&nbsp;€</span></ins><span class="screen-reader-text">Trenutna cijena je: 22,41&nbsp;€.</span></span>#s', $html, 'then the price on its own line' );
 		self::assertStringContainsString( 'aria-label="Najniža cijena u 30 dana prije sniženja: 24,90 €"', $html );
 		self::assertStringContainsString( 'role="tooltip">Najniža cijena u 30 dana prije sniženja: <strong><span class="amount">24,90 €</span></strong>', $html );
 		self::assertStringNotContainsString( 'scwc-lowest30', $html, 'no separate line' );
 		self::assertStringContainsString( 'scwc-ref-price--anchor', $html, '"Cijena na dan" stays a line' );
 		self::assertStringContainsString( 'scwc-lowest30', $this->composer()->compose( $wc, $p, $data, BadgeContext::LOOP ), 'default stays a line' );
+	}
+
+	public function test_tooltip_keeps_the_price_suffix_next_to_the_price(): void {
+		$p    = $this->product( [ 'id' => 1, 'regular_price' => '24.90', 'sale_price' => '22.41', 'price_suffix' => ' <small class="woocommerce-price-suffix">uklj. PDV</small>' ] );
+		$data = new BadgeData( 1, [], new OmnibusView( 24.90, '24,90 €', 10, 'history', '24,90 €' ), true, 22.41, 24.90 );
+		$html = $this->composer( $this->tooltip() )->compose( '<del>24,90 €</del> <ins>22,41 €</ins>', $p, $data, BadgeContext::SINGLE );
+		self::assertStringContainsString( '<span class="screen-reader-text">Trenutna cijena je: 22,41&nbsp;€.</span> <small class="woocommerce-price-suffix">uklj. PDV</small></span>', $html, 'suffix inside .scwc-price, after the price' );
+		self::assertSame( 1, substr_count( $html, 'uklj. PDV' ) );
 	}
 
 	public function test_tooltip_falls_back_to_the_line_without_a_struck_through_low(): void {

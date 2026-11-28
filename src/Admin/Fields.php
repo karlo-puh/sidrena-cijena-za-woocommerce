@@ -185,6 +185,13 @@ final class Fields {
 					'description' => __( 'Dostupne oznake: {label}, {date}, {price}, {key}. Sidrena cijena isključuje akcijske cijene.', 'sidrena-cijena-za-woocommerce' ),
 				],
 				[
+					'path'        => 'display.format_loop',
+					'type'        => 'text',
+					'label'       => __( 'Format u popisu proizvoda', 'sidrena-cijena-za-woocommerce' ),
+					'placeholder' => 'Cijena {date}: {price}',
+					'description' => __( 'Prazno = kao „Format oznake”. Kraći tekst za uske kartice proizvoda, npr. „Cijena {date}: {price}”. Neka i dalje jasno kaže o kojoj je cijeni riječ; s dvije referentne cijene koristite {label} ili {date}, da se razlikuju.', 'sidrena-cijena-za-woocommerce' ),
+				],
+				[
 					'path'        => 'display.format_compact',
 					'type'        => 'textarea',
 					'label'       => __( 'Sažeti format (košarica, blagajna)', 'sidrena-cijena-za-woocommerce' ),
@@ -277,6 +284,12 @@ final class Fields {
 					'description' => __( 'Iznad cijene redak: precrtana najniža cijena u 30 dana, postotak (ako je uključen) i (?), koji se otvara prelaskom mišem ili dodirom. Taj prikaz akcijske cijene slaže dodatak, pa se ne primjenjuju izmjene teme ili drugih dodataka na WooCommerceov prikaz akcijske cijene. Koristi se samo kad je precrtana cijena najniža cijena u 30 dana; inače (bez stvarnog sniženja, raspon varijabilnog proizvoda, kratki kod) ostaje zaseban redak.', 'sidrena-cijena-za-woocommerce' ),
 				],
 				[
+					'path'        => 'display.omnibus_cart',
+					'type'        => 'checkbox',
+					'label'       => __( 'Najniža cijena u 30 dana i u košarici i blagajni', 'sidrena-cijena-za-woocommerce' ),
+					'description' => __( 'Isključeno: košarica, mini-košarica i blagajna uz stavku prikazuju samo referentne cijene (sidrenu/baznu). Ondje se ne prikazuje precrtana cijena ni sniženje, pa najniža cijena nije potrebna; obvezna je uz sniženje na popisu i stranici proizvoda.', 'sidrena-cijena-za-woocommerce' ),
+				],
+				[
 					'path'  => 'display.show_percent',
 					'type'  => 'checkbox',
 					'label' => __( 'Prikaži postotak sniženja', 'sidrena-cijena-za-woocommerce' ),
@@ -340,6 +353,12 @@ final class Fields {
 					'path'  => 'price_list.include_hidden',
 					'type'  => 'checkbox',
 					'label' => __( 'Uključi skrivene proizvode', 'sidrena-cijena-za-woocommerce' ),
+				],
+				[
+					'path'        => 'price_list.sku_as_ean',
+					'type'        => 'checkbox',
+					'label'       => __( 'Šifra kao EAN', 'sidrena-cijena-za-woocommerce' ),
+					'description' => __( 'Ako proizvod nema upisan barkod (GTIN/EAN), a šifra (SKU) mu je ispravan UPC (12), EAN-13 (i ISBN-13 s crticama ili bez, ISSN) ili GTIN-14 s ispravnom kontrolnom znamenkom, šifra se upisuje i u stupac ean_barkod. Osmeroznamenkaste šifre ne, jer interne šifre često slučajno prođu provjeru. Ostale šifre se ne mijenjaju.', 'sidrena-cijena-za-woocommerce' ),
 				],
 				[
 					'path'    => 'price_list.service_rule',

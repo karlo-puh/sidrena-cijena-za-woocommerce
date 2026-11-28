@@ -32,6 +32,7 @@ use SidrenaCijena\Display\PriceHtmlComposer;
 use SidrenaCijena\Display\PriceHtmlFilter;
 use SidrenaCijena\Display\RenderGuard;
 use SidrenaCijena\Display\RequestContext;
+use SidrenaCijena\Display\SaleFlashFilter;
 use SidrenaCijena\Display\Shortcode;
 use SidrenaCijena\Display\VariationJsonFilter;
 use SidrenaCijena\Endpoint\Endpoint;
@@ -150,6 +151,7 @@ final class Plugin {
 
 		// Front-end display.
 		$this->get( PriceHtmlFilter::class )->register();
+		$this->get( SaleFlashFilter::class )->register();
 		$this->get( VariationJsonFilter::class )->register();
 		$this->get( CartFilters::class )->register();
 		$this->get( Shortcode::class )->register();
@@ -273,7 +275,7 @@ final class Plugin {
 		$c->set( Clock::class, static fn() => new WpClock() );
 		$c->set( ReferencePriceRegistry::class, static fn( Container $c ) => ReferencePriceRegistry::fromSettings( $c->get( Settings::class ) ) );
 		$c->set( BrandResolver::class, static fn() => new BrandResolver() );
-		$c->set( BarcodeResolver::class, static fn() => new BarcodeResolver() );
+		$c->set( BarcodeResolver::class, static fn( Container $c ) => new BarcodeResolver( (bool) $c->get( Settings::class )->get( 'price_list.sku_as_ean', false ) ) );
 		$c->set( ProductAdapter::class, static fn( Container $c ) => new ProductAdapter( $c->get( BrandResolver::class ), $c->get( BarcodeResolver::class ) ) );
 		$c->set( ServiceRule::class, static fn( Container $c ) => new ServiceRule( (string) $c->get( Settings::class )->get( 'price_list.service_rule', 'virtual_or_flag' ) ) );
 		$c->set( CategoryOverrideResolver::class, static fn() => CategoryOverrideResolver::forWordPress() );
@@ -322,11 +324,12 @@ final class Plugin {
 		$c->set( PriceHtmlComposer::class, static fn( Container $c ) => new PriceHtmlComposer( $c->get( Settings::class ), $c->get( PriceBadge::class ) ) );
 		$c->set( FeaturedVariation::class, static fn( Container $c ) => new FeaturedVariation( $c->get( Settings::class ), $c->get( 'product_loader' ) ) );
 		$c->set( PriceHtmlFilter::class, static fn( Container $c ) => new PriceHtmlFilter( $c->get( RenderGuard::class ), $c->get( BadgeDataFactory::class ), $c->get( PriceHtmlComposer::class ), $c->get( FeaturedVariation::class ) ) );
+		$c->set( SaleFlashFilter::class, static fn( Container $c ) => new SaleFlashFilter( $c->get( Settings::class ), $c->get( BadgeDataFactory::class ), $c->get( RenderGuard::class ) ) );
 		$c->set( VariationJsonFilter::class, static fn( Container $c ) => new VariationJsonFilter( $c->get( RenderGuard::class ), $c->get( BadgeDataFactory::class ) ) );
 		$c->set( CartFilters::class, static fn( Container $c ) => new CartFilters( $c->get( Settings::class ), $c->get( RenderGuard::class ), $c->get( BadgeDataFactory::class ), $c->get( PriceHtmlComposer::class ), $c->get( 'request_context' ) ) );
 		$c->set( Shortcode::class, static fn( Container $c ) => new Shortcode( $c->get( RenderGuard::class ), $c->get( BadgeDataFactory::class ), $c->get( PriceBadge::class ), $c->get( 'product_loader' ) ) );
 		$c->set( Assets::class, static fn( Container $c ) => new Assets( $c->get( Settings::class ) ) );
-		$c->set( ExtendStoreApi::class, static fn( Container $c ) => new ExtendStoreApi( $c->get( BadgeDataFactory::class ), $c->get( PriceBadge::class ) ) );
+		$c->set( ExtendStoreApi::class, static fn( Container $c ) => new ExtendStoreApi( $c->get( BadgeDataFactory::class ), $c->get( PriceBadge::class ), $c->get( Settings::class ) ) );
 
 		// History / Omnibus.
 		$c->set(

@@ -22,7 +22,7 @@ final class PriceHtmlComposer {
 			// The struck-through price is the 30-day low: explain it with a "(?)" next to it instead of a line.
 			$tip = $this->badge->renderTooltip( $data, $context );
 			if ( '' !== $tip ) {
-				$html = $this->stackedSaleHtml( $product, $data->omnibus->amount, $data->currentDisplay, $tip );
+				$html = $this->stackedSaleHtml( $product, $data->omnibus->amount, $data->currentDisplay, $tip, $context );
 				$data = $data->withoutOmnibus();
 			}
 		}
@@ -50,14 +50,14 @@ final class PriceHtmlComposer {
 
 	/** The struck-through price shown is the 30-day low (a real reduction against it). */
 	private function strikesThroughLow( WC_Product $product, BadgeData $data, string $context ): bool {
-		return $this->rebuilds( $product, $data, $context ) && null !== $data->omnibus && $data->omnibus->amount > $data->currentDisplay;
+		return $this->rebuilds( $product, $data, $context ) && $data->reducedFromLow();
 	}
 
 	private function maybeRebuildSaleHtml( string $wcHtml, WC_Product $product, BadgeData $data, string $context ): string {
 		if ( ! $this->rebuilds( $product, $data, $context ) || null === $data->omnibus ) {
 			return $wcHtml;
 		}
-		if ( $data->omnibus->amount <= $data->currentDisplay ) {
+		if ( ! $data->reducedFromLow() ) {
 			// The 30-day low before the sale (e.g. an earlier promotion's price) is not above
 			// today's price: there is no reduction to announce, so no struck-through price.
 			// The 30-day low itself is still shown in the badge.
@@ -70,16 +70,18 @@ final class PriceHtmlComposer {
 	 * Tooltip mode's own sale markup: a row "~~30-day low~~ −X % (?)" above the price. Built here rather than by
 	 * wc_format_sale_price(), whose theme wrappers (e.g. a reversed flex row) would split or reorder the row.
 	 * Screen readers get the same texts as WooCommerce's sale price; the struck and current amounts are hidden.
+	 * The price suffix (e.g. "uklj. PDV") stays inside the block, right after the price: outside it, it would sit
+	 * at the end of the (wider) struck-through row instead of next to the price.
 	 */
-	private function stackedSaleHtml( WC_Product $product, float $was, float $now, string $tip ): string {
+	private function stackedSaleHtml( WC_Product $product, float $was, float $now, string $tip, string $context ): string {
 		$wasHtml = wc_price( $was );
 		$nowHtml = wc_price( $now );
-		return '<span class="scwc-price"><span class="scwc-was"><del aria-hidden="true">' . $wasHtml . '</del>'
+		return '<span class="scwc-price scwc-price--' . esc_attr( $context ) . '"><span class="scwc-was"><del aria-hidden="true">' . $wasHtml . '</del>'
 			/* translators: %s: struck-through price (30-day low) */
 			. '<span class="screen-reader-text">' . sprintf( __( 'Izvorna cijena bila je: %s.', 'sidrena-cijena-za-woocommerce' ), wp_strip_all_tags( $wasHtml ) ) . '</span> '
 			. $tip . '</span> <ins aria-hidden="true">' . $nowHtml . '</ins>'
 			/* translators: %s: current price */
-			. '<span class="screen-reader-text">' . sprintf( __( 'Trenutna cijena je: %s.', 'sidrena-cijena-za-woocommerce' ), wp_strip_all_tags( $nowHtml ) ) . '</span></span>'
-			. $product->get_price_suffix();
+			. '<span class="screen-reader-text">' . sprintf( __( 'Trenutna cijena je: %s.', 'sidrena-cijena-za-woocommerce' ), wp_strip_all_tags( $nowHtml ) ) . '</span>'
+			. $product->get_price_suffix() . '</span>';
 	}
 }

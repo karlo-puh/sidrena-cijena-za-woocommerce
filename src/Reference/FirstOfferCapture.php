@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace SidrenaCijena\Reference;
 
+use SidrenaCijena\Product\MetaKeys;
 use SidrenaCijena\Product\ProductAdapter;
 use SidrenaCijena\Support\Clock;
 use SidrenaCijena\Support\DateFormat;
@@ -41,6 +42,31 @@ final class FirstOfferCapture {
 		add_action( 'woocommerce_after_product_object_save', [ $this, 'onSaved' ], 20 );
 		add_action( 'transition_post_status', [ $this, 'onStatusChanged' ], 10, 3 );
 		add_action( 'shutdown', [ $this, 'flush' ] );
+		add_filter( 'woocommerce_duplicate_product_exclude_meta', [ $this, 'excludeOnDuplicate' ], 10, 2 );
+	}
+
+	/**
+	 * WooCommerce "Duplicate": the copy is a new product, so it gets its own first-offer price instead of the
+	 * original's reference prices, 30-day low and pending marker (which would otherwise block the capture).
+	 *
+	 * @param mixed $exclude  Meta keys WooCommerce leaves out of the copy.
+	 * @param mixed $existing Meta keys of the original.
+	 * @return array<int,string>
+	 */
+	public function excludeOnDuplicate( $exclude, $existing = [] ): array {
+		$keys = [ self::PENDING_KEY, MetaKeys::OMNIBUS_REF_PRICE, MetaKeys::OMNIBUS_SALE_START, MetaKeys::OMNIBUS_SOURCE ];
+		foreach ( $this->registry->all() as $type ) {
+			foreach ( [ 'price', 'date', 'na', 'source' ] as $suffix ) {
+				$keys[] = $type->metaKey( $suffix );
+			}
+		}
+		foreach ( is_array( $existing ) ? $existing : [] as $key ) {
+			if ( is_string( $key ) && str_starts_with( $key, MetaKeys::REF_PREFIX ) ) {
+				$keys[] = $key;
+			}
+		}
+		$given = is_array( $exclude ) ? array_map( 'strval', $exclude ) : [];
+		return array_values( array_unique( array_merge( $given, $keys ) ) );
 	}
 
 	/**

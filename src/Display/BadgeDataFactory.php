@@ -181,6 +181,9 @@ final class BadgeDataFactory {
 		if ( ! $snapshot->isOnSale || ! (bool) $this->settings->get( 'display.omnibus', true ) ) {
 			return null;
 		}
+		if ( in_array( $context, BadgeContext::CART_LIKE, true ) && ! (bool) $this->settings->get( 'display.omnibus_cart', true ) ) {
+			return null;
+		}
 		$stored = (string) $snapshot->meta( MetaKeys::OMNIBUS_REF_PRICE );
 		if ( '' === $stored || ! is_numeric( $stored ) || (float) $stored <= 0 ) {
 			return null;

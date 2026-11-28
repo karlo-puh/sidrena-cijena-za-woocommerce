@@ -375,7 +375,9 @@ class Generator {
 	 * @param array<int,array{outlet:?Outlet,key:string}> $targets Outputs per outlet.
 	 */
 	private function fingerprint( array $targets ): string {
-		return hash( 'sha256', (string) wp_json_encode( [ $this->settings->all(), $targets ] ) );
+		// The plugin version too: an update may change how rows are built, so kept rows are rebuilt in full.
+		$version = defined( 'SCWC_VERSION' ) ? (string) constant( 'SCWC_VERSION' ) : '';
+		return hash( 'sha256', (string) wp_json_encode( [ $this->settings->all(), $targets, $version ] ) );
 	}
 
 	/** What the file name is built from: a change here publishes a new file even with identical rows. */

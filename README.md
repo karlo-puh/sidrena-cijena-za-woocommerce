@@ -10,6 +10,17 @@ Ovo je fork projekta [Kristijana Biroa](https://github.com/kbiro-nander/sidrena-
 - Postojeći artikli bez sidrene (uključujući ranije stvorene nacrte) ne popunjavaju se današnjom cijenom. Za njih unesite ili uvezite provjerenu početnu cijenu i stvarni datum. Plugin mora biti aktivan tijekom stvaranja i prve objave novih artikala.
 - Početno prijeđite na fork prijenosom ZIP-a iz Releases preko **Dodaci → Dodaj novi → Prenesi dodatak → Zamijeni postojeću verziju**. Ne brišite prethodni plugin. Direktorij i ključevi podataka ostaju isti. Sljedeća ažuriranja dolaze s ovog forka.
 
+### Verzija 2.0.1: oznaka sniženja teme, košarica, šifra kao EAN
+
+- Oznaka sniženja teme (npr. Flatsomeov krug „-10%”) prikazuje isti postotak kao cijena (od najniže cijene u 30 dana) i skriva se kad sniženja prema toj cijeni nema.
+- Postavka „Najniža cijena u 30 dana i u košarici i blagajni” (zadano uključeno). Isključena: ondje samo sidrena cijena.
+- Postavka „Šifra kao EAN” (zadano isključeno): ispravan UPC, EAN-13 (i ISBN-13 s crticama) ili GTIN-14 iz šifre ide u stupac ean_barkod kad proizvod nema barkod (osmeroznamenkaste šifre ne).
+- Postavka „Format u popisu proizvoda” (npr. „Cijena {date}: {price}”) za kraći redak u karticama; prazno = kao glavni format.
+- Izgled: sidrena cijena u boji svog teksta (ne podebljana crna); na stranici proizvoda manja oznaka i veći redak s precrtanom cijenom (oblačić).
+- Oblačić: „uklj. PDV” i slične oznake ostaju uz cijenu.
+- „Dupliciraj” ne kopira sidrenu cijenu ni najnižu cijenu u 30 dana: kopija dobiva vlastitu cijenu prve ponude.
+- Ispravci: točnih 10 % više nije −9 % zbog zaokruživanja; oznaka popusta (−X %) više se ne razvlači preko cijele širine; nazivi u cjeniku su običan tekst (`&amp;` → `&`, bez HTML oznaka); nakon nadogradnje cjenik se izrađuje iz cijelog kataloga.
+
 ### Verzija 2.0.0: cjenik prema NN 132/2026
 
 - Samo CSV, zaseban cjenik robe i usluga, propisani stupci i naziv datoteke (OIB/MB, ROBA/USLUGE, broj pohrane, GGGGMMDD_SSMM). Obavezna nova postavka: OIB / matični broj trgovca. Dok nije upisan, novi cjenik se ne objavljuje, a administracija prikazuje grešku.

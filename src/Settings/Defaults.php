@@ -39,6 +39,7 @@ final class Defaults {
 			'display'          => [
 				'position'            => 'after',
 				'format'              => '{label} {date}: {price}',
+				'format_loop'         => '',
 				'format_compact'      => '{date}: {price}',
 				'date_format'         => 'j. n. Y.',
 				'loop'                => true,
@@ -53,6 +54,7 @@ final class Defaults {
 				'omnibus_label'       => 'Najniža cijena u 30 dana prije sniženja',
 				'omnibus_replace_del' => true,
 				'omnibus_style'       => 'line',
+				'omnibus_cart'        => true,
 				'show_percent'        => true,
 				'load_css'            => true,
 			],
@@ -67,6 +69,7 @@ final class Defaults {
 				'retention_days'       => 15,
 				'include_out_of_stock' => true,
 				'include_hidden'       => true,
+				'sku_as_ean'           => false,
 				'service_rule'         => 'virtual_or_flag',
 				'csv_bom'              => true,
 				'external_cron_key'    => '',

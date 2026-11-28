@@ -6,7 +6,7 @@ Tested up to: 6.8
 Requires PHP: 8.1
 WC requires at least: 9.0
 WC tested up to: 9.9
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -110,6 +110,22 @@ Zadano raspon cijena varijacija; precrtana cijena, najniža cijena u 30 dana i p
 Postavka je namijenjena temama koje pri odabiru varijante zamijene glavnu cijenu proizvoda cijenom odabrane varijante (npr. WoodMart). S klasičnim WooCommerce predloškom koji cijenu odabrane varijante prikazuje ispod glavne, i s blokovskim predloškom proizvoda (blok „Product Price”), ostavite raspon.
 
 == Changelog ==
+
+= 2.0.1 =
+* Oznaka sniženja teme (npr. Flatsomeov krug „-10%”) prikazuje isti postotak kao cijena, izračunat od najniže cijene u 30 dana, a skriva se kad sniženja prema toj cijeni nema. Oznake bez postotka („Akcija!”) ostaju kakve jesu. Vrijedi za oznaku iz predložaka teme (`woocommerce_sale_flash`) na jednostavnim proizvodima, ne za varijabilne proizvode ni WooCommerceov blok „Product Sale Badge”.
+* Nova postavka „Najniža cijena u 30 dana i u košarici i blagajni” (zadano uključeno, kao dosad). Isključena: košarica, mini-košarica i blagajna prikazuju samo sidrenu cijenu.
+* Nova postavka „Šifra kao EAN” (zadano isključeno): proizvod bez barkoda, čija je šifra ispravan UPC, EAN-13 (i ISBN-13 s crticama) ili GTIN-14, u cjeniku dobiva tu šifru u stupcu ean_barkod. Osmeroznamenkaste šifre se ne koriste (interne šifre često slučajno prođu provjeru).
+* Nova postavka „Format u popisu proizvoda” (zadano prazno = kao „Format oznake”): kraći tekst za uske kartice, npr. „Cijena {date}: {price}”. Predložak `sidrena-cijena/price-badge.php` kopiran u temu mora proslijediti `$context` kao treći argument `formatReference()`, inače koristi glavni format.
+* Izgled: sidrena cijena je u boji i debljini svog teksta (više nije podebljana crna cijena teme); na stranici proizvoda oznaka je nešto manja, a redak s precrtanom cijenom i postotkom u oblačić prikazu nešto veći.
+* Oblačić: oznaka uz cijenu (npr. „uklj. PDV”) ostaje uz cijenu, a ne na kraju retka iznad.
+* Ispravak: na stranici proizvoda oznaka popusta (−X %) više se ne razvlači preko cijele širine stupca (npr. tema Flatsome); retci prate poravnanje teme.
+* Ispravak: nazivi proizvoda u cjeniku pišu se kao običan tekst – HTML entiteti (npr. `&amp;`) i HTML oznake iz naziva više ne ulaze u CSV.
+* Ispravak: točnih 10 % (npr. 49,00 → 44,10 €) više ne postaje −9 % zbog pogreške zaokruživanja.
+* „Dupliciraj” u WooCommerceu više ne kopira sidrenu cijenu, najnižu cijenu u 30 dana ni oznaku čekanja prve ponude: kopija je novi proizvod i dobiva vlastitu cijenu prve ponude.
+* Nakon nadogradnje dodatka cjenik se sljedeći put izrađuje iz cijelog kataloga, pa nova pravila vrijede za sve retke odjednom.
+* Ispravak: ponovna aktivacija dodatka više ne isključuje postavke koje su dodane u novijoj verziji (spremljene postavke nadopunjuju se zadanima).
+* Blokovska košarica (Store API) poštuje postavku „Najniža cijena u 30 dana i u košarici i blagajni”.
+* Varijacija odabrana na stranici proizvoda koristi format stranice proizvoda, ne popisa.
 
 = 2.0.0 =
 * Cjenik prema Pravilniku o načinu objave cjenika proizvoda (NN 132/2026): samo CSV, zaseban cjenik robe i usluga, novi stupci i nazivi datoteka (OIB/MB, ROBA/USLUGE, broj pohrane, GGGGMMDD_SSMM). Nove postavke: OIB / matični broj trgovca (obavezno; dok nije upisan, novi cjenik se ne objavljuje i administracija prikazuje grešku) i „Isti cjenik za sva prodajna mjesta”. XML se više ne generira; postojeće datoteke ostaju dostupne dok ne isteknu.

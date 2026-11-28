@@ -53,6 +53,21 @@ final class PriceBadgeTest extends TestCase {
 		self::assertStringNotContainsString( 'Cijena na dan', $html );
 	}
 
+	public function test_product_list_can_use_its_own_shorter_format(): void {
+		$settings = ( new Settings( Defaults::all() ) )->with( 'display.format_loop', 'Bazna cijena: {price}' );
+		$loop     = $this->badge( $settings )->render( $this->data( [ $this->anchor() ] ), BadgeContext::LOOP );
+		self::assertStringContainsString( '>Bazna cijena: <span class="scwc-ref-price__amount">14,99 €</span></span>', $loop );
+		$single = $this->badge( $settings )->render( $this->data( [ $this->anchor() ] ), BadgeContext::SINGLE );
+		self::assertStringContainsString( 'Cijena na dan 10. 9. 2026.: <span class="scwc-ref-price__amount">', $single, 'product page keeps the main format' );
+		$cart = $this->badge( $settings )->render( $this->data( [ $this->anchor() ] ), BadgeContext::CART );
+		self::assertStringNotContainsString( 'Bazna cijena', $cart, 'cart keeps the compact format' );
+		self::assertSame(
+			$this->badge()->render( $this->data( [ $this->anchor() ] ), BadgeContext::SINGLE ),
+			str_replace( 'scwc-badge--loop', 'scwc-badge--single', $this->badge()->render( $this->data( [ $this->anchor() ] ), BadgeContext::LOOP ) ),
+			'empty = the main format everywhere'
+		);
+	}
+
 	public function test_custom_format_tokens_and_escaping(): void {
 		$settings = ( new Settings( Defaults::all() ) )->with( 'display.format', '{price} ({label} <b>{date}</b>)' );
 		$html     = $this->badge( $settings )->render( $this->data( [ $this->anchor() ] ), BadgeContext::LOOP );

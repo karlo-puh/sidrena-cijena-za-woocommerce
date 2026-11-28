@@ -61,6 +61,16 @@ final class FirstOfferCaptureTest extends TestCase {
 		$this->capture->register();
 	}
 
+	public function test_duplicate_leaves_out_reference_and_30_day_meta(): void {
+		$keys = $this->capture->excludeOnDuplicate( [ '_theme_key' ], [ '_scwc_ref_anchor_price', '_scwc_ref_custom_date', '_sku', '_scwc_unit' ] );
+		foreach ( [ '_theme_key', '_scwc_first_offer_pending', '_scwc_ref_anchor_price', '_scwc_ref_anchor_date', '_scwc_ref_anchor_na', '_scwc_ref_anchor_source', '_scwc_ref_custom_date', '_scwc_omnibus_ref_price', '_scwc_omnibus_sale_start', '_scwc_omnibus_ref_source' ] as $key ) {
+			self::assertContains( $key, $keys );
+		}
+		self::assertNotContains( '_sku', $keys );
+		self::assertNotContains( '_scwc_unit', $keys, 'product settings such as the unit are copied as usual' );
+		self::assertSame( $keys, array_values( array_unique( $keys ) ) );
+	}
+
 	public function test_new_crud_product_freezes_regular_price_and_local_date_even_on_sale(): void {
 		$product = $this->product( [ 'id' => 1, 'regular_price' => '25', 'sale_price' => '20', 'date_created' => new \WC_DateTime( '2020-01-01' ) ] );
 		$this->created( $product );

@@ -66,6 +66,42 @@ final class ItemFactoryTest extends TestCase {
 		self::assertNull( $noSku->basePrice );
 	}
 
+	public function test_name_is_plain_text(): void {
+		$item = $this->factory()->make( $this->product( [ 'id' => 1 ] ), $this->snapshot( [ 'name' => "Robbins, Cotran &amp; Kumar <em>11th</em>\n &#8211; &quot;Edition&quot;" ] ), null );
+		self::assertSame( 'Robbins, Cotran & Kumar 11th – "Edition"', $item->name );
+		$service = $this->factory( ( new Settings( Defaults::all() ) )->with( 'price_list.service_rule', 'all' ) )
+			->make( $this->product( [ 'id' => 1 ] ), $this->snapshot( [ 'name' => 'Šivanje &amp; popravak' ] ), null );
+		self::assertInstanceOf( ServiceItem::class, $service );
+		self::assertSame( 'Šivanje & popravak', $service->name );
+	}
+
+	/** @return array<string,array{0:string,1:string}> */
+	public static function names(): array {
+		return [
+			'not a tag'              => [ 'x<3 (drugo izdanje)', 'x<3 (drugo izdanje)' ],
+			'spaced comparison'      => [ 'A < B > C', 'A < B > C' ],
+			'line break tag'         => [ 'Svezak 1<br>Dio 2', 'Svezak 1 Dio 2' ],
+			'quoted > in attribute'  => [ '<abbr title="A > B">Naslov</abbr>', 'Naslov' ],
+			'escaped tag'            => [ '&lt;em&gt;Naslov&lt;/em&gt;', '<em>Naslov</em>' ],
+			'decoded once'           => [ 'A &amp;amp; B', 'A &amp; B' ],
+			'nbsp'                   => [ "Knjiga&nbsp;1\u{00A0}2", 'Knjiga 1 2' ],
+			'only markup'            => [ '<br>&nbsp;', '<br>&nbsp;' ],
+			'invalid utf-8 replaced' => [ "Knjiga \xC3", 'Knjiga ?' ],
+			'html comment dropped'   => [ 'A<!--katalog--> &amp; B', 'A & B' ],
+			'comment opener in attr' => [ 'A<abbr title="<!--">B</abbr><!-- skriveno -->C', 'A B C' ],
+		];
+	}
+
+	public function test_utf8_scrub_without_mbstring(): void {
+		self::assertSame( 'Šivanje 1', ItemFactory::scrubUtf8( 'Šivanje 1' ) );
+		self::assertSame( 'Knjiga ? i ?ž', ItemFactory::scrubUtf8( "Knjiga \xC3 i \xFFž" ) );
+	}
+
+	/** @dataProvider names */
+	public function test_plain_name( string $stored, string $expected ): void {
+		self::assertSame( $expected, ItemFactory::plainName( $stored ) );
+	}
+
 	/** @return array<string,array{0:string,1:bool}> */
 	public static function barcodes(): array {
 		return [

@@ -12,13 +12,18 @@ namespace SidrenaCijena\StoreApi;
 use SidrenaCijena\Display\BadgeContext;
 use SidrenaCijena\Display\BadgeDataFactory;
 use SidrenaCijena\Display\PriceBadge;
+use SidrenaCijena\Settings\Settings;
 use WC_Product;
 
 final class ExtendStoreApi {
 
 	public const NAMESPACE = 'sidrena-cijena';
 
-	public function __construct( private readonly BadgeDataFactory $factory, private readonly PriceBadge $badge ) {}
+	public function __construct(
+		private readonly BadgeDataFactory $factory,
+		private readonly PriceBadge $badge,
+		private readonly ?Settings $settings = null,
+	) {}
 
 	public function register(): void {
 		// WooCommerce fires this at plugins_loaded priority 10; we boot at 20, so it has usually fired already.
@@ -46,7 +51,7 @@ final class ExtendStoreApi {
 				'schema_callback' => [ $this, 'schema' ],
 				'data_callback'   => function ( $cartItem ): array {
 					$product = is_array( $cartItem ) ? ( $cartItem['data'] ?? null ) : null;
-					return $this->data( $product instanceof WC_Product ? $product : null );
+					return $this->data( $product instanceof WC_Product ? $product : null, true );
 				},
 			]
 		);
@@ -91,7 +96,7 @@ final class ExtendStoreApi {
 	/**
 	 * @return array<string,mixed>
 	 */
-	private function data( ?WC_Product $product ): array {
+	private function data( ?WC_Product $product, bool $cartItem = false ): array {
 		$empty = [
 			'references'     => [],
 			'lowest_30_days' => null,
@@ -102,6 +107,11 @@ final class ExtendStoreApi {
 			return $empty;
 		}
 		$data = $this->factory->forProduct( $product, BadgeContext::STORE_API );
+		if ( $data && $cartItem && $this->settings && ! (bool) $this->settings->get( 'display.omnibus_cart', true ) ) {
+			// Same as the classic cart: no 30-day low on cart items when "u košarici i blagajni" is off.
+			$data = $data->withoutOmnibus();
+			$data = $data->hasContent() ? $data : null;
+		}
 		if ( ! $data ) {
 			return $empty;
 		}

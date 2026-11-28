@@ -103,6 +103,19 @@ final class BadgeDataFactoryTest extends TestCase {
 		self::assertNull( $this->factory()->forProduct( $noHistory, BadgeContext::SINGLE )->omnibus );
 	}
 
+	public function test_omnibus_can_be_left_out_of_cart_like_contexts(): void {
+		$p = $this->product( [ 'id' => 1, 'regular_price' => '20', 'sale_price' => '10', 'meta' => [ '_scwc_ref_anchor_price' => '18', '_scwc_omnibus_ref_price' => '15' ] ] );
+		self::assertNotNull( $this->factory()->forProduct( $p, BadgeContext::CART )->omnibus, 'default: shown in the cart too' );
+		$off = ( new Settings( Defaults::all() ) )->with( 'display.omnibus_cart', false );
+		foreach ( [ BadgeContext::CART, BadgeContext::MINI_CART, BadgeContext::CHECKOUT ] as $context ) {
+			$d = $this->factory( $off )->forProduct( $p, $context );
+			self::assertNull( $d->omnibus, $context );
+			self::assertCount( 1, $d->references, 'the anchor stays' );
+		}
+		self::assertNotNull( $this->factory( $off )->forProduct( $p, BadgeContext::SINGLE )->omnibus, 'product page keeps it' );
+		self::assertNotNull( $this->factory( $off )->forProduct( $p, BadgeContext::LOOP )->omnibus, 'catalogue keeps it' );
+	}
+
 	public function test_omnibus_alone_is_enough_to_render(): void {
 		$p = $this->product( [ 'id' => 1, 'regular_price' => '20', 'sale_price' => '10', 'meta' => [ '_scwc_omnibus_ref_price' => '15' ] ] );
 		$d = $this->factory()->forProduct( $p, BadgeContext::SINGLE );

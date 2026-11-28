@@ -77,10 +77,15 @@ final class PriceBadge {
 
 	/**
 	 * Fill "{label} {date}: {price}" tokens. Text tokens are escaped; {price} is trusted HTML.
+	 * The product list (loop) can have its own, shorter format ("Format u popisu proizvoda"); empty = the main one.
 	 */
-	public function formatReference( ReferenceView $ref, bool $compact ): string {
+	public function formatReference( ReferenceView $ref, bool $compact, string $context = '' ): string {
 		$format = (string) $this->settings->get( $compact ? 'display.format_compact' : 'display.format', '{label} {date}: {price}' );
-		$out    = strtr(
+		$loop   = trim( (string) $this->settings->get( 'display.format_loop', '' ) );
+		if ( ! $compact && BadgeContext::LOOP === $context && '' !== $loop ) {
+			$format = $loop;
+		}
+		$out = strtr(
 			esc_html( $format ),
 			[
 				'{label}' => esc_html( $ref->label ),

@@ -61,6 +61,11 @@ final class PriceHtmlFilter {
 	}
 
 	private function detectContext( WC_Product $product ): string {
+		// A variation picked on the product page is fetched through WooCommerce's AJAX endpoint.
+		$wcAjax = isset( $_GET['wc-ajax'] ) && is_string( $_GET['wc-ajax'] ) ? sanitize_key( wp_unslash( $_GET['wc-ajax'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only routing check.
+		if ( 'get_variation' === $wcAjax && 'variation' === $product->get_type() ) {
+			return BadgeContext::SINGLE;
+		}
 		if ( is_product() && in_the_loop() ) {
 			$mainId = 'variation' === $product->get_type() ? $product->get_parent_id() : $product->get_id();
 			if ( get_queried_object_id() === $mainId ) {

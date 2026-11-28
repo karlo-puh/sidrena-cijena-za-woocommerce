@@ -3,19 +3,29 @@
 	display: inline-flex;
 	flex-wrap: wrap;
 	gap: 0.15em 0.6em;
-	font-size: 0.85em;
+	font-size: 0.8em;
 	font-weight: 400;
 	line-height: 1.35;
 	color: inherit;
 	opacity: 0.92;
 	vertical-align: baseline;
 }
+/* One line per item. Block (not a flex column) so the −X % badge stays as wide as its text and every line
+   follows the theme's text-align (left or centred cards). */
 .scwc-badge--below,
 .scwc-badge--single {
-	display: flex;
-	flex-direction: column;
-	gap: 0.1em;
+	display: block;
 	margin-top: 0.25em;
+}
+.scwc-badge--below > .scwc-lowest30,
+.scwc-badge--below > .scwc-ref-price,
+.scwc-badge--single > .scwc-lowest30,
+.scwc-badge--single > .scwc-ref-price {
+	display: block;
+}
+.scwc-badge--below > * + *,
+.scwc-badge--single > * + * {
+	margin-top: 0.1em;
 }
 .scwc-badge--cart,
 .scwc-badge--checkout,
@@ -30,8 +40,18 @@
 }
 .scwc-ref-price__amount,
 .scwc-lowest30__amount {
-	font-weight: 600;
 	white-space: nowrap;
+}
+.scwc-lowest30__amount {
+	font-weight: 600;
+}
+/* The reference price is information, not the price: same colour and weight as its label, also where the
+   theme makes every amount bold and dark (e.g. Flatsome's ".price .amount"). */
+.scwc-ref-price__amount,
+.scwc-ref-price__amount .amount,
+.scwc-ref-price__amount bdi {
+	color: inherit;
+	font-weight: inherit;
 }
 .scwc-ref-price__amount del,
 .scwc-lowest30__amount del {
@@ -50,4 +70,9 @@
 	.scwc-badge {
 		font-size: 0.8em;
 	}
+}
+/* Product page: the badge sits under the large main price, so it is set smaller than in the product list
+   (two classes, so it also wins over the narrow-screen size above). */
+.scwc-badge.scwc-badge--single {
+	font-size: 0.6em;
 }

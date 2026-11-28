@@ -23,6 +23,18 @@ final class BadgeData {
 		public readonly ?float $regularDisplay,
 	) {}
 
+	/**
+	 * A reduction against the 30-day low as the shopper sees the prices (both rounded to the shop's price
+	 * decimals), so the struck price, the percentage and the theme's sale badge never announce 0.10 → 0.10.
+	 */
+	public function reducedFromLow(): bool {
+		if ( null === $this->omnibus ) {
+			return false;
+		}
+		$decimals = function_exists( 'wc_get_price_decimals' ) ? (int) wc_get_price_decimals() : 2;
+		return round( $this->omnibus->amount, $decimals ) > round( $this->currentDisplay, $decimals );
+	}
+
 	public function hasContent(): bool {
 		return [] !== $this->references || null !== $this->omnibus;
 	}
