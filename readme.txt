@@ -6,7 +6,7 @@ Tested up to: 6.8
 Requires PHP: 8.1
 WC requires at least: 9.0
 WC tested up to: 9.9
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -110,6 +110,12 @@ Zadano raspon cijena varijacija; precrtana cijena, najniža cijena u 30 dana i p
 Postavka je namijenjena temama koje pri odabiru varijante zamijene glavnu cijenu proizvoda cijenom odabrane varijante (npr. WoodMart). S klasičnim WooCommerce predloškom koji cijenu odabrane varijante prikazuje ispod glavne, i s blokovskim predloškom proizvoda (blok „Product Price”), ostavite raspon.
 
 == Changelog ==
+
+= 2.0.2 =
+* Ispravak: na stranici proizvoda zadana veličina retka s precrtanom cijenom i postotkom (oblačić) ograničena je na 15–18 px, pa uz veliku cijenu teme više nije prevelik (npr. u temi Blocksy bio je 24–31 px).
+* Na stranici proizvoda precrtanu cijenu, postotak i (?) zadano dijeli jednak vodoravni razmak od 8 px, bez dodatnog lijevog razmaka ispred postotka. Redak počinje lijevo; tema s centriranim opisom proizvoda može ga centrirati varijablom `--scwc-was-justify: center`. U popisu proizvoda redak ostaje kakav je bio i prati poravnanje teme (npr. centrirane kartice).
+* Teme mogu zadati vlastitu veličinu i razmak CSS varijablama `--scwc-was-size` i `--scwc-was-gap`.
+* Tekst za čitače zaslona uz cijenu skriven je i kad tema nema stil `.screen-reader-text`.
 
 = 2.0.1 =
 * Oznaka sniženja teme (npr. Flatsomeov krug „-10%”) prikazuje isti postotak kao cijena, izračunat od najniže cijene u 30 dana, a skriva se kad sniženja prema toj cijeni nema. Oznake bez postotka („Akcija!”) ostaju kakve jesu. Vrijedi za oznaku iz predložaka teme (`woocommerce_sale_flash`) na jednostavnim proizvodima, ne za varijabilne proizvode ni WooCommerceov blok „Product Sale Badge”.

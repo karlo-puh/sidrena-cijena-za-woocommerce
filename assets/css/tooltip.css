@@ -9,9 +9,18 @@
 	font-weight: 400;
 	line-height: 1.3;
 }
-/* Product page: the struck price and −X % read at a glance next to the large price. */
+/* Product page: the struck price and −X % read at a glance next to the large price, capped at 18px so it stays
+   secondary in themes with a very large price (e.g. Blocksy). min()/max() rather than clamp(): same browsers as the
+   2.0.1 rule. The three parts are spaced by the gap alone: in a flex row the spaces between them in the markup
+   collapse. A flex row starts at the left whatever the theme's text-align, so product lists keep the block row
+   (centred cards). A theme can set --scwc-was-size, --scwc-was-gap and, for a centred summary, --scwc-was-justify. */
 .scwc-price--single .scwc-was {
-	font-size: max(0.85em, 15px);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: var(--scwc-was-justify, flex-start);
+	column-gap: var(--scwc-was-gap, 8px);
+	font-size: var(--scwc-was-size, max(15px, min(0.85em, 18px)));
 }
 .scwc-was del {
 	opacity: 1;
@@ -25,6 +34,20 @@
 }
 .scwc-price ins {
 	text-decoration: none;
+}
+/* Announcements for screen readers: hidden also where the theme has no .screen-reader-text style (in the flex row
+   they would otherwise take a slot of their own). */
+.scwc-price .screen-reader-text {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
 }
 .scwc-info {
 	position: relative;
@@ -44,6 +67,10 @@
 	vertical-align: middle;
 	cursor: help;
 	opacity: 0.6;
+}
+.scwc-price--single .scwc-was > .scwc-discount,
+.scwc-price--single .scwc-was > .scwc-info {
+	margin: 0;
 }
 .scwc-info:hover,
 .scwc-info:focus {

@@ -10,6 +10,12 @@ Ovo je fork projekta [Kristijana Biroa](https://github.com/kbiro-nander/sidrena-
 - Postojeći artikli bez sidrene (uključujući ranije stvorene nacrte) ne popunjavaju se današnjom cijenom. Za njih unesite ili uvezite provjerenu početnu cijenu i stvarni datum. Plugin mora biti aktivan tijekom stvaranja i prve objave novih artikala.
 - Početno prijeđite na fork prijenosom ZIP-a iz Releases preko **Dodaci → Dodaj novi → Prenesi dodatak → Zamijeni postojeću verziju**. Ne brišite prethodni plugin. Direktorij i ključevi podataka ostaju isti. Sljedeća ažuriranja dolaze s ovog forka.
 
+### Verzija 2.0.2: veličina i razmaci retka s precrtanom cijenom
+
+- Na stranici proizvoda zadana veličina retka „~~cijena~~ −X % (?)” ograničena je na 15–18 px, pa u temama s velikom cijenom (npr. Blocksy) više nije prevelik.
+- Na stranici proizvoda dijelove retka zadano dijeli jednak razmak od 8 px (bez dodatnog lijevog razmaka ispred postotka). Redak počinje lijevo; uz centrirani opis proizvoda postavite `--scwc-was-justify: center`. U popisu proizvoda redak je kao dosad i prati poravnanje teme.
+- Tema može zadati svoju veličinu i razmak varijablama `--scwc-was-size` i `--scwc-was-gap`, npr. `.product { --scwc-was-size: 0.85em; --scwc-was-gap: 6px; }`.
+
 ### Verzija 2.0.1: oznaka sniženja teme, košarica, šifra kao EAN
 
 - Oznaka sniženja teme (npr. Flatsomeov krug „-10%”) prikazuje isti postotak kao cijena (od najniže cijene u 30 dana) i skriva se kad sniženja prema toj cijeni nema.
